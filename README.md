@@ -2,7 +2,7 @@
 
 Hệ thống trợ lý bác sĩ thông minh, hỗ trợ ghi âm, chuyển đổi giọng nói thành văn bản (STT) tiếng Việt và tự động trích xuất thông tin y tế, tóm tắt bệnh án, gợi ý điều trị bằng AI.
 
-## 🚀 Tính năng chính
+## Tính năng chính
 
 - **Voice-to-Text (STT):** Chuyển đổi giọng nói bác sĩ/bệnh nhân thành văn bản với độ chính xác cao (sử dụng PhoWhisper).
 - **AI Agent:** Phân tích hội thoại, trích xuất triệu chứng, chẩn đoán sơ bộ và đề xuất phác đồ điều trị (sử dụng LangChain + Ollama/Llama3).
@@ -11,7 +11,7 @@ Hệ thống trợ lý bác sĩ thông minh, hỗ trợ ghi âm, chuyển đổi
 
 ---
 
-## 🛠 Công nghệ sử dụng
+## Công nghệ sử dụng
 
 ### 1. Backend Service (`/medical-examination-assistant-be`)
 - **Framework:** [NestJS](https://nestjs.com/) (TypeScript)
@@ -38,7 +38,7 @@ Hệ thống trợ lý bác sĩ thông minh, hỗ trợ ghi âm, chuyển đổi
 
 ---
 
-## ⚙️ Cài đặt và Chạy dự án
+## Cài đặt và Chạy dự án
 
 ### Yêu cầu hệ thống
 - **Docker Desktop** (đã bật WSL 2 trên Windows)
@@ -73,12 +73,12 @@ docker-compose up -d --build
 Sau khi hệ thống khởi động thành công:
 - **Frontend (Web App):** `http://localhost:80` (hoặc `https://localhost` nếu đã config SSL)
 - **Backend API:** `http://localhost:80/api` (qua Nginx) hoặc `http://localhost:3000` (trực tiếp)
-- **Adminer (Quản lý DB):** `http://localhost:8080`
+- **Adminer (Quản lý DB):** `http://localhost:8080` hoặc có thể dùng DBeaver
 - **Portainer/Dokploy (nếu có):** Tùy chỉnh config
 
 ---
 
-## 📂 Cấu trúc dự án
+## Cấu trúc dự án
 ```
 Doctor_Voice_Local/
 ├── ai-whisper/             # Python Service cho STT (PhoWhisper)
@@ -91,7 +91,7 @@ Doctor_Voice_Local/
 └── docker-compose.yml      # Orchestration
 ```
 
-## 📝 Lưu ý phát triển
+## Lưu ý phát triển
 - Code được tổ chức theo mô hình **Monorepo**.
 - Khi cài thêm thư viện cho BE/FE, hãy `cd` vào thư mục tương ứng để chạy `npm install`.
 - **Tuyệt đối không** push folder `models/` hoặc file `.env` lên Git.

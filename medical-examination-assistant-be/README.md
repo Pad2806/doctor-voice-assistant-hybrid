@@ -1,68 +1,71 @@
-# Medical Examination Assistant (MEA) - BE (NestJS)
+# Backend Service - Doctor Voice Assistant
 
+## 📖 Giới thiệu
+Đây là Backend API được xây dựng bằng **NestJS**, đóng vai trò trung tâm xử lý logic của hệ thống Trợ lý Bác sĩ. Service này chịu trách nhiệm:
+- Quản lý dữ liệu bệnh nhân và phiên khám (Medical Records).
+- Xử lý hàng đợi (Queue) cho các tác vụ AI nặng.
+- Tích hợp với **PhoWhisper** (STT Service) và các **AI Model** (Ollama/Groq) qua LangChain.
+- Cung cấp API cho Frontend.
 
+## 🛠 Tech Stack
+- **Framework:** [NestJS](https://nestjs.com/) (Module-based architecture).
+- **Database:** PostgreSQL (kết nối qua [Drizzle ORM](https://orm.drizzle.team/)).
+- **Message Queue:** BullMQ (trên nền Redis).
+- **AI Orchestration:** LangChain / LangGraph.
+- **Validation:** class-validator, class-transformer.
+
+## ⚙️ Cài đặt & Chạy Local
+
+### 1. Yêu cầu tiên quyết
+- Node.js >= 18
+- PostgreSQL (đang chạy)
+- Redis (đang chạy)
+- Python Service (nếu muốn test full flow STT)
+
+### 2. Cài đặt dependencies
+```bash
+npm install
 ```
-Bước 1: Khởi tạo phiên khám
-  └─ GET /api/v1/emr/current-session (HIS)
-  └─ Trả về: visitId, patient info, history
 
-Bước 2: Ghi âm & Xử lý
-  └─ Stream Audio → STT (Giọng nói → Văn bản)
-  └─ NLP Processing (Triệu chứng, Thuốc...)
+### 3. Cấu hình biến môi trường
+Tạo file `.env` từ `.env.example`:
+```bash
+cp .env.example .env
+```
+Cập nhật các thông số quan trọng:
+- `DATABASE_URL`: Connection string tới Postgres.
+- `REDIS_HOST`, `REDIS_PORT`: Kết nối Redis.
+- `WHISPER_URL`: URL của service Python STT (mặc định `http://localhost:8000` nếu chạy local).
+- `OLLAMA_URL`: URL của Ollama service.
 
-Bước 3: Auto-fill Form
-  └─ Trigger Final Analysis
-  └─ POST /api/v1/emr/update/{visitId}
-  └─ Payload: Chẩn đoán, Triệu chứng, Sinh hiệu
-
-Bước 4: Review & Final Save
-  └─ Hiển thị dữ liệu màn hình (Draft)
-  └─ Bác sĩ chỉnh sửa
-  └─ Lưu bệnh án (Final Save) → HIS
+### 4. Chạy Database Migrations (Drizzle)
+```bash
+npx drizzle-kit push
 ```
 
-### Flow hiện tại (đã implement)
+### 5. Khởi chạy Server
+```bash
+# Development mode (watch changes)
+npm run start:dev
 
+# Production mode
+npm run build
+npm run start:prod
 ```
-┌─────────────────────────────────────────────────────────┐
-│ DASHBOARD - Entry Point                                 │
-│ ┌─────────────┐  ┌──────────────┐                      │
-│ │ Bệnh nhân   │  │ Tìm kiếm     │                      │
-│ │ mới         │  │ bệnh nhân    │                      │
-│ └─────────────┘  └──────────────┘                      │
-│                                                          │
-│ Stats: Today | Week | Month | Total                     │
-│ Recent Sessions Table                                   │
-└─────────────────────────────────────────────────────────┘
-                    ↓
-┌─────────────────────────────────────────────────────────┐
-│ EXAMINATION PAGE - Progressive Vertical Layout          │
-│                                                          │
-│ ┌─ Step 1: Ghi âm hội thoại ─────────────────────┐     │
-│ │ 🎙️ Bắt đầu ghi âm                               │     │
-│ │ Status: ⏳ Pending → 🔄 Active → ✅ Completed    │     │
-│ └──────────────────────────────────────────────────┘     │
-│                    ↓                                     │
-│ ┌─ Step 2: Speech-to-Text ────────────────────────┐     │
-│ │ • Whisper STT (Groq)                             │     │
-│ │ • Role Detection (Bác sĩ/Bệnh nhân)             │     │
-│ │ • Medical Text Fixer                             │     │
-│ │ • Display: Structured Transcripts                │     │
-│ └──────────────────────────────────────────────────┘     │
-│                    ↓                                     │
-│ ┌─ Step 3: AI Analysis & Review ──────────────────┐     │
-│ │ • 3 AI Agents (Scribe, ICD-10, Medical Expert)  │     │
-│ │ • SOAP Notes generation                          │     │
-│ │ • ICD-10 codes suggestion                        │     │
-│ │ • RAG-based medical advice                       │     │
-│ │ • Doctor Review Form (editable)                  │     │
-│ └──────────────────────────────────────────────────┘     │
-│                    ↓                                     │
-│ ┌─ Step 4: AI vs Doctor Comparison ───────────────┐     │
-│ │ • Semantic similarity scoring                    │     │
-│ │ • ICD code matching                              │     │
-│ │ • Overall match score (0-100%)                   │     │
-│ │ • Save to database for analytics                 │     │
-│ └──────────────────────────────────────────────────┘     │
-└─────────────────────────────────────────────────────────┘
+Server sẽ chạy tại: `http://localhost:3000`
+
+## 📂 Cấu trúc Module chính
+- `src/agents`: Chứa logic AI Agents (Scribe, ICD-10, Medical Expert).
+- `src/stt`: Module xử lý Speech-to-Text (nhận audio, gọi Python service).
+- `src/patient`: Quản lý thông tin bệnh nhân.
+- `src/medical-record`: Quản lý hồ sơ bệnh án.
+- `src/database`: Cấu hình Drizzle ORM và Schema.
+
+## 🧪 Testing
+```bash
+# Unit tests
+npm run test
+
+# e2e tests
+npm run test:e2e
 ```

@@ -1,68 +1,61 @@
-# Medical Examination Assistant (MEA) - FE (NextJS)
+# Frontend Web App - Doctor Voice Assistant
 
+## 📖 Giới thiệu
+Ứng dụng Web dành cho Bác sĩ, được xây dựng bằng **Next.js 16 (App Router)**. Giao diện hiện đại, tối ưu trải nghiệm ghi âm và hiển thị kết quả phân tích AI theo thời gian thực.
 
+## 🛠 Tech Stack
+- **Framework:** [Next.js 16](https://nextjs.org/) (React 19 RC).
+- **Styling:** Tailwind CSS v4.0.
+- **Icons:** Lucide React.
+- **Data Fetching:** React Server Components & Server Actions.
+- **Database/Auth Client:** Supabase SSR (kết nối trực tiếp hoặc qua Backend).
+- **Audio Recorder:** Custom hook xử lý ghi âm browser.
+
+## ⚙️ Cài đặt & Chạy Local
+
+### 1. Yêu cầu tiên quyết
+- Node.js >= 18
+- Backend service (đang chạy tại port 3000 hoặc qua Docker).
+
+### 2. Cài đặt dependencies
+```bash
+npm install
 ```
-Bước 1: Khởi tạo phiên khám
-  └─ GET /api/v1/emr/current-session (HIS)
-  └─ Trả về: visitId, patient info, history
 
-Bước 2: Ghi âm & Xử lý
-  └─ Stream Audio → STT (Giọng nói → Văn bản)
-  └─ NLP Processing (Triệu chứng, Thuốc...)
+### 3. Cấu hình biến môi trường
+Tạo file `.env.local` từ `.env.example`:
+```bash
+cp .env.example .env.local
+```
+Cập nhật các thông số:
+- `NEXT_PUBLIC_API_URL`: URL của Backend API (VD: `http://localhost:3000` hoặc `https://your-domain.com/api`).
+- `NEXT_PUBLIC_SUPABASE_URL`: (Tùy chọn) Nếu dùng trực tiếp Supabase.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: (Tùy chọn) Key anon public.
 
-Bước 3: Auto-fill Form
-  └─ Trigger Final Analysis
-  └─ POST /api/v1/emr/update/{visitId}
-  └─ Payload: Chẩn đoán, Triệu chứng, Sinh hiệu
+### 4. Khởi chạy Development Server
+```bash
+npm run dev
+```
+Truy cập ứng dụng tại: `http://localhost:3011` (hoặc port mặc định đang set).
 
-Bước 4: Review & Final Save
-  └─ Hiển thị dữ liệu màn hình (Draft)
-  └─ Bác sĩ chỉnh sửa
-  └─ Lưu bệnh án (Final Save) → HIS
+## 📂 Cấu trúc dự án (App Router)
+```
+src/
+├── app/
+│   ├── api/            # Next.js API Routes (nếu có proxy)
+│   ├── (dashboard)/    # Layout chính sau khi login
+│   ├── login/          # Trang đăng nhập
+│   └── globals.css     # Tailwind imports
+├── components/
+│   ├── ui/             # Reusable UI components (Button, Input...)
+│   ├── features/       # Components theo tính năng (Recorder, PatientList...)
+│   └── layout/         # Header, Sidebar
+├── lib/                # Utilities, API client
+└── services/           # Logic gọi API Backend
 ```
 
-### Flow hiện tại (đã implement)
-
-```
-┌─────────────────────────────────────────────────────────┐
-│ DASHBOARD - Entry Point                                 │
-│ ┌─────────────┐  ┌──────────────┐                      │
-│ │ Bệnh nhân   │  │ Tìm kiếm     │                      │
-│ │ mới         │  │ bệnh nhân    │                      │
-│ └─────────────┘  └──────────────┘                      │
-│                                                          │
-│ Stats: Today | Week | Month | Total                     │
-│ Recent Sessions Table                                   │
-└─────────────────────────────────────────────────────────┘
-                    ↓
-┌─────────────────────────────────────────────────────────┐
-│ EXAMINATION PAGE - Progressive Vertical Layout          │
-│                                                          │
-│ ┌─ Step 1: Ghi âm hội thoại ─────────────────────┐     │
-│ │ 🎙️ Bắt đầu ghi âm                               │     │
-│ │ Status: ⏳ Pending → 🔄 Active → ✅ Completed    │     │
-│ └──────────────────────────────────────────────────┘     │
-│                    ↓                                     │
-│ ┌─ Step 2: Speech-to-Text ────────────────────────┐     │
-│ │ • Whisper STT (Groq)                             │     │
-│ │ • Role Detection (Bác sĩ/Bệnh nhân)             │     │
-│ │ • Medical Text Fixer                             │     │
-│ │ • Display: Structured Transcripts                │     │
-│ └──────────────────────────────────────────────────┘     │
-│                    ↓                                     │
-│ ┌─ Step 3: AI Analysis & Review ──────────────────┐     │
-│ │ • 3 AI Agents (Scribe, ICD-10, Medical Expert)  │     │
-│ │ • SOAP Notes generation                          │     │
-│ │ • ICD-10 codes suggestion                        │     │
-│ │ • RAG-based medical advice                       │     │
-│ │ • Doctor Review Form (editable)                  │     │
-│ └──────────────────────────────────────────────────┘     │
-│                    ↓                                     │
-│ ┌─ Step 4: AI vs Doctor Comparison ───────────────┐     │
-│ │ • Semantic similarity scoring                    │     │
-│ │ • ICD code matching                              │     │
-│ │ • Overall match score (0-100%)                   │     │
-│ │ • Save to database for analytics                 │     │
-│ └──────────────────────────────────────────────────┘     │
-└─────────────────────────────────────────────────────────┘
-```
+## 🎨 UI/UX Features
+- **Mic Visualizer:** Hiển thị sóng âm khi đang ghi âm.
+- **Real-time Transcription:** Hiển thị văn bản hội thoại ngay khi có kết quả.
+- **Diff View:** So sánh kết quả AI chẩn đoán và chẩn đoán của bác sĩ.
+- **Responsive:** Tương thích tốt trên Desktop và Tablet.
